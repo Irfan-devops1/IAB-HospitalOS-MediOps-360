@@ -13,3 +13,8 @@ npm-debug.log*
 *.tfstate.backup
 *.pem
 *.key
+
+# Local backup files
+*.backup
+*.before-theme
+*.reports-backup

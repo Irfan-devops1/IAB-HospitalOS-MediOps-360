@@ -61,8 +61,12 @@ function App() {
   const [dashboardEmergencyStats, setDashboardEmergencyStats] = useState(null);
   const [dashboardError, setDashboardError] = useState("");
   const [patients, setPatients] = useState([]);
+  const [patientStatusFilter, setPatientStatusFilter] = useState("All");
   const [patientsLoading, setPatientsLoading] = useState(false);
   const [patientsError, setPatientsError] = useState("");
+  const [dischargingPatient, setDischargingPatient] = useState(null);
+  const [dischargeMessage, setDischargeMessage] = useState("");
+  const [dischargeError, setDischargeError] = useState("");
   const [appointmentRecords, setAppointmentRecords] = useState([]);
   const [beds, setBeds] = useState([]);
   const [departments, setDepartments] = useState([]);
@@ -291,6 +295,58 @@ function App() {
     fetchReports();
   }, [activePage]);
 
+
+  const handleDischarge = async (patient) => {
+    const confirmed = window.confirm(
+      `Are you sure you want to discharge ${patient.full_name}? Their assigned bed will be released.`
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setDischargingPatient(patient.id);
+      setDischargeMessage("");
+      setDischargeError("");
+
+      const response = await fetch(
+        `/api/patients/${patient.id}/discharge`,
+        { method: "POST" }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || "Unable to discharge patient");
+      }
+
+      setDischargeMessage(`${patient.full_name} discharged successfully.`);
+
+      const patientsResponse = await fetch(
+        `/api/patients?nocache=${Date.now()}`,
+        { cache: "no-store" }
+      );
+
+      if (!patientsResponse.ok) {
+        throw new Error("Patient list refresh failed");
+      }
+
+      setPatients(await patientsResponse.json());
+
+      const dashboardResponse = await fetch(
+        `/api/dashboard?nocache=${Date.now()}`,
+        { cache: "no-store" }
+      );
+
+      if (dashboardResponse.ok) {
+        setDashboardData(await dashboardResponse.json());
+      }
+    } catch (error) {
+      setDischargeError(error.message);
+    } finally {
+      setDischargingPatient(null);
+    }
+  };
+
   const visibleAppointments = appointmentRecords
     .filter((item) =>
       new Date(item.appointment_date).toDateString() === new Date().toDateString()
@@ -301,11 +357,18 @@ function App() {
         .includes(search.toLowerCase())
     );
 
-  const visiblePatients = patients.filter((patient) =>
-    `${patient.full_name} ${patient.patient_code} ${patient.address || ""} ${patient.department || ""}`
-      .toLowerCase()
-      .includes(search.toLowerCase())
-  );
+  const visiblePatients = patients.filter((patient) => {
+    const matchesSearch =
+      `${patient.full_name} ${patient.patient_code} ${patient.address || ""} ${patient.department || ""}`
+        .toLowerCase()
+        .includes(search.toLowerCase());
+
+    const matchesStatus =
+      patientStatusFilter === "All" ||
+      patient.status === patientStatusFilter;
+
+    return matchesSearch && matchesStatus;
+  });
 
   const visibleAppointmentRecords = appointmentRecords.filter((item) =>
     `${item.patient_name} ${item.doctor_name} ${item.department} ${item.status}`
@@ -434,8 +497,27 @@ function App() {
                     placeholder="Search name, ID, address or department..."
                   />
                 </div>
+
+                <select
+                  className="patient-status-filter"
+                  value={patientStatusFilter}
+                  onChange={(event) => setPatientStatusFilter(event.target.value)}
+                >
+                  <option value="All">All Patients</option>
+                  <option value="Admitted">Admitted</option>
+                  <option value="Discharged">Discharged</option>
+                </select>
+
                 <span className="appointment-count">{visiblePatients.length} results</span>
               </div>
+
+              {dischargeMessage && (
+                <div className="discharge-success">{dischargeMessage}</div>
+              )}
+
+              {dischargeError && (
+                <div className="discharge-error">{dischargeError}</div>
+              )}
 
               {patientsLoading ? (
                 <div className="empty-state">Loading patient records...</div>
@@ -450,7 +532,9 @@ function App() {
                         <th>ADDRESS</th>
                         <th>DEPARTMENT</th>
                         <th>BED</th>
+
                         <th>STATUS</th>
+		        <th>ACTION</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -489,6 +573,19 @@ function App() {
                               <span className={`status-pill ${statusClass}`}>
                                 <i />{patient.status || "Unknown"}
                               </span>
+                            </td>
+                            <td>
+                              {patient.status === "Admitted" && (
+                                <button
+                                  className="discharge-button"
+                                  onClick={() => handleDischarge(patient)}
+                                  disabled={dischargingPatient === patient.id}
+                                >
+                                  {dischargingPatient === patient.id
+                                    ? "Discharging..."
+                                    : "Discharge"}
+                                </button>
+                              )}
                             </td>
                           </tr>
                         );

@@ -109,3 +109,47 @@ code {
   padding: 4px 8px;
   background: var(--code-bg);
 }
+
+/* MEDIOPS 360 - GLOBAL LAYOUT OVERRIDE */
+
+:root {
+  color-scheme: light;
+  background: #F2F7F6;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-width: 320px;
+  min-height: 100%;
+  margin: 0;
+  background: #F2F7F6;
+}
+
+body {
+  min-height: 100vh;
+}
+
+#root {
+  max-width: none;
+  min-height: 100vh;
+  text-align: left;
+  border: 0;
+  display: block;
+}
+
+.app-shell {
+  width: 100%;
+  min-height: 100vh;
+  background: #F2F7F6;
+}
+
+.main-content {
+  min-height: 100vh;
+  background: #F2F7F6;
+}
+
+.page-content {
+  background: #F2F7F6;
+}

@@ -147,6 +147,117 @@ app.get("/api/patients", async (req, res) => {
   }
 });
 
+app.post("/api/patients/:id/discharge", async (req, res) => {
+  const client = await pool.connect();
+  let transactionStarted = false;
+
+  try {
+    await client.query("BEGIN");
+    transactionStarted = true;
+
+    const patientResult = await client.query(
+      `SELECT id, patient_code, full_name, bed_id, status
+       FROM patients
+       WHERE id = $1
+       FOR UPDATE`,
+      [req.params.id]
+    );
+
+    if (patientResult.rows.length === 0) {
+      await client.query("ROLLBACK");
+      transactionStarted = false;
+      return res.status(404).json({ error: "Patient not found" });
+    }
+
+    const patient = patientResult.rows[0];
+
+    if (patient.status !== "Admitted") {
+      await client.query("ROLLBACK");
+      transactionStarted = false;
+      return res.status(409).json({
+        error: "Patient is not currently admitted"
+      });
+    }
+
+    let releasedBed = null;
+
+    if (patient.bed_id !== null) {
+      const bedResult = await client.query(
+        `SELECT id, bed_number, status
+         FROM beds
+         WHERE id = $1
+         FOR UPDATE`,
+        [patient.bed_id]
+      );
+
+      if (
+        bedResult.rows.length === 0 ||
+        bedResult.rows[0].status !== "Occupied"
+      ) {
+        await client.query("ROLLBACK");
+        transactionStarted = false;
+        return res.status(409).json({
+          error: "Assigned bed is not available for discharge"
+        });
+      }
+
+      const bed = bedResult.rows[0];
+      releasedBed = bed.bed_number;
+
+      await client.query(
+        `INSERT INTO discharge_history
+         (patient_id, bed_id, bed_number)
+         VALUES ($1, $2, $3)`,
+        [patient.id, bed.id, bed.bed_number]
+      );
+
+      await client.query(
+        `UPDATE beds
+         SET status = 'Available',
+             updated_at = CURRENT_TIMESTAMP
+         WHERE id = $1`,
+        [bed.id]
+      );
+    } else {
+      await client.query(
+        `INSERT INTO discharge_history (patient_id)
+         VALUES ($1)`,
+        [patient.id]
+      );
+    }
+
+    await client.query(
+      `UPDATE patients
+       SET status = 'Discharged',
+           bed_id = NULL
+       WHERE id = $1`,
+      [patient.id]
+    );
+
+    await client.query("COMMIT");
+    transactionStarted = false;
+
+    res.json({
+      message: "Patient discharged successfully",
+      patient: {
+        id: patient.id,
+        patient_code: patient.patient_code,
+        full_name: patient.full_name,
+        status: "Discharged"
+      },
+      released_bed: releasedBed
+    });
+  } catch (error) {
+    if (transactionStarted) {
+      await client.query("ROLLBACK");
+    }
+
+    console.error("Discharge API error:", error.message);
+    res.status(500).json({ error: "Unable to discharge patient" });
+  } finally {
+    client.release();
+  }
+});
 app.get("/api/appointments", async (req, res) => {
   try {
     const result = await pool.query(`

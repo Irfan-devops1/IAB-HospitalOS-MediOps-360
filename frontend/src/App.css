@@ -260,3 +260,748 @@ tbody tr:last-child td { border-bottom: 0; }
 @media (max-width: 850px) {
   .reports-grid { grid-template-columns: 1fr; }
 }
+
+/* ==========================================
+   MEDIOPS 360 - PREMIUM HEALTHCARE THEME
+========================================== */
+
+:root {
+  --primary: #0D9488;
+  --primary-dark: #0F766E;
+  --sidebar: #123B3A;
+  --page-bg: #F2F7F6;
+  --text-main: #193331;
+  --text-muted: #718581;
+  --border-color: #E2ECE9;
+}
+
+body {
+  background: var(--page-bg);
+  color: var(--text-main);
+}
+
+.sidebar {
+  background: var(--sidebar);
+}
+
+.brand-mark {
+  background: var(--primary);
+}
+
+.brand-name span {
+  color: #5EEAD4;
+}
+
+.nav-item {
+  color: #B4CCC7;
+}
+
+.nav-item:hover {
+  background: #1D4D49;
+  color: #FFFFFF;
+}
+
+.nav-item.active {
+  background: var(--primary-dark);
+  box-shadow: 0 5px 16px #071F1E55;
+}
+
+.main-content {
+  background: var(--page-bg);
+}
+
+.topbar,
+.stat-card,
+.panel {
+  background: #FFFFFF;
+  border-color: var(--border-color);
+}
+
+.page-content {
+  color: var(--text-main);
+}
+
+h1,
+.stat-value,
+.donut-label strong {
+  color: var(--text-main);
+}
+
+.eyebrow,
+.text-link,
+.blue-text {
+  color: var(--primary) !important;
+}
+
+.eyebrow-line {
+  background: var(--primary);
+}
+
+.primary-button {
+  background: var(--primary);
+  box-shadow: 0 4px 12px #0D948833;
+}
+
+.primary-button:hover {
+  background: var(--primary-dark);
+}
+
+.blue-bg {
+  color: #0D9488;
+  background: #E6F5F2;
+}
+
+.green-bg {
+  color: #15966F;
+  background: #E8F7EF;
+}
+
+.purple-bg {
+  color: #8063C7;
+  background: #F1EDFC;
+}
+
+.orange-bg {
+  color: #D58A35;
+  background: #FFF4E5;
+}
+
+.blue-accent,
+.legend-blue,
+.occupied {
+  background: var(--primary);
+}
+
+.donut-value {
+  stroke: var(--primary);
+}
+
+.confirmed {
+  color: #0D8178;
+  background: #E6F5F2;
+}
+
+.department-track .blue {
+  background: #0D9488;
+}
+
+.chart-legend i.legend-blue {
+  background: #0D9488;
+}
+
+.stat-card,
+.panel {
+  border-radius: 14px;
+  box-shadow: 0 3px 14px #173F3910;
+}
+
+.stat-card:hover,
+.panel:hover {
+  box-shadow: 0 7px 22px #173F3915;
+}
+
+.date-chip,
+.select-chip,
+.search-box {
+  border-color: var(--border-color);
+  border-radius: 9px;
+}
+
+th {
+  color: #81938E;
+}
+
+td {
+  color: #657A75;
+}
+
+.patient-cell strong,
+.department-top strong,
+.activity-description strong {
+  color: var(--text-main);
+}
+
+.status-dot {
+  background: #10B981;
+}
+
+.support-card {
+  background: #194642;
+  border-color: #285A54;
+}
+
+@media (max-width: 600px) {
+  .stat-card,
+  .panel {
+    border-radius: 12px;
+  }
+}
+
+/* FINAL MEDIOPS BACKGROUND FIX */
+html,
+body,
+#root,
+.app-shell {
+  background-color: #EAF3F1 !important;
+}
+
+.main-content,
+.page-content {
+  background-color: #EAF3F1 !important;
+}
+
+.topbar,
+.stat-card,
+.panel {
+  background-color: #FFFFFF !important;
+}
+
+/* =========================================
+   MEDIOPS 360 - PREMIUM DARK THEME
+========================================= */
+
+:root {
+  color-scheme: dark;
+  --dark-bg: #0B1220;
+  --dark-surface: #111C2E;
+  --dark-card: #162338;
+  --dark-sidebar: #0A1726;
+  --dark-border: #26364B;
+  --dark-text: #E7EEF7;
+  --dark-muted: #91A2B8;
+  --dark-teal: #2DD4BF;
+  --dark-teal-bg: #123C3B;
+}
+
+html,
+body,
+#root,
+.app-shell {
+  background: var(--dark-bg) !important;
+  color: var(--dark-text) !important;
+}
+
+.main-content,
+.page-content {
+  background: var(--dark-bg) !important;
+  color: var(--dark-text) !important;
+}
+
+.sidebar {
+  background: var(--dark-sidebar) !important;
+  border-right: 1px solid var(--dark-border);
+}
+
+.brand-mark,
+.primary-button {
+  background: #0D9488 !important;
+}
+
+.nav-item {
+  color: #9AABC0 !important;
+}
+
+.nav-item:hover,
+.nav-item.active {
+  background: #164442 !important;
+  color: #FFFFFF !important;
+}
+
+.nav-item.active {
+  box-shadow: inset 3px 0 #2DD4BF;
+}
+
+.support-card {
+  background: #122B36 !important;
+  border-color: #294653 !important;
+}
+
+.topbar {
+  background: var(--dark-surface) !important;
+  border-bottom: 1px solid var(--dark-border) !important;
+}
+
+.stat-card,
+.panel {
+  background: var(--dark-card) !important;
+  border: 1px solid var(--dark-border) !important;
+  box-shadow: 0 5px 20px #00000022 !important;
+}
+
+h1,
+h2,
+.stat-value,
+.stat-value small,
+.panel-header h2,
+.donut-label strong,
+.chart-summary strong,
+.patient-cell strong,
+.department-top strong,
+.activity-description strong,
+.bed-legend strong {
+  color: var(--dark-text) !important;
+}
+
+p,
+.welcome-row p,
+.panel-header p,
+.stat-top,
+.stat-footer,
+.breadcrumb,
+.system-status,
+.profile-info span,
+.department-top span,
+.department-bottom,
+.activity-description span,
+.page-footer {
+  color: var(--dark-muted) !important;
+}
+
+.breadcrumb strong,
+.user-menu .profile-info strong {
+  color: var(--dark-text) !important;
+}
+
+.date-chip,
+.select-chip,
+.search-box {
+  background: #101B2D !important;
+  color: #C5D2E2 !important;
+  border-color: var(--dark-border) !important;
+}
+
+.search-box input {
+  color: var(--dark-text) !important;
+}
+
+.search-box input::placeholder {
+  color: #73869E !important;
+}
+
+th {
+  color: #91A2B8 !important;
+  border-bottom-color: var(--dark-border) !important;
+}
+
+td {
+  color: #B5C2D2 !important;
+  border-bottom-color: #26364B !important;
+}
+
+.chart-summary,
+.bed-legend {
+  border-color: var(--dark-border) !important;
+}
+
+.donut-track {
+  stroke: #29394D !important;
+}
+
+.mini-progress,
+.department-track {
+  background: #29394D !important;
+}
+
+.blue-bg,
+.confirmed,
+.patient-avatar.blue,
+.activity-icon.blue {
+  background: #123C50 !important;
+  color: #67C7F0 !important;
+}
+
+.green-bg,
+.checked-in,
+.patient-avatar.green,
+.activity-icon.green {
+  background: #123C35 !important;
+  color: #5EE0B5 !important;
+}
+
+.purple-bg,
+.patient-avatar.purple {
+  background: #30264A !important;
+  color: #C0A5FF !important;
+}
+
+.orange-bg,
+.waiting,
+.activity-icon.orange {
+  background: #49331F !important;
+  color: #F4B86A !important;
+}
+
+.patient-avatar.pink {
+  background: #482A3B !important;
+  color: #F0A4C8 !important;
+}
+
+.icon-button,
+.more-button {
+  color: #A9B8CA !important;
+}
+
+.primary-button:hover {
+  background: #0F766E !important;
+}
+
+.status-dot {
+  background: #2DD4BF !important;
+}
+
+@media (max-width: 850px) {
+  .mobile-menu,
+  .mobile-close {
+    color: #D6E1EE !important;
+  }
+}
+
+/* MEDIOPS 360 - DISTINCT SIDEBAR */
+.sidebar {
+  background: linear-gradient(180deg, #123B50 0%, #0D293D 100%) !important;
+  border-right: 1px solid #24516A !important;
+}
+
+.sidebar .brand-mark {
+  background: #14B8A6 !important;
+  color: #FFFFFF !important;
+}
+
+.sidebar .brand-caption,
+.sidebar .nav-label {
+  color: #91B7C8 !important;
+}
+
+.sidebar .nav-item {
+  color: #C0D5E0 !important;
+}
+
+.sidebar .nav-item:hover {
+  background: #1B5060 !important;
+  color: #FFFFFF !important;
+}
+
+.sidebar .nav-item.active {
+  background: #087F78 !important;
+  color: #FFFFFF !important;
+  box-shadow: inset 3px 0 #5EEAD4 !important;
+}
+
+.sidebar .support-card {
+  background: #173F50 !important;
+  border-color: #2B6070 !important;
+}
+
+.sidebar .profile {
+  border-top-color: #2B5264 !important;
+}
+
+/* DISTINCT DEEP PURPLE SIDEBAR */
+.sidebar {
+  background: linear-gradient(180deg, #302653 0%, #211B3D 100%) !important;
+  border-right: 1px solid #493B70 !important;
+}
+
+.sidebar .brand-mark {
+  background: #8B5CF6 !important;
+}
+
+.sidebar .brand-name span {
+  color: #C4B5FD !important;
+}
+
+.sidebar .brand-caption,
+.sidebar .nav-label {
+  color: #B7A9D5 !important;
+}
+
+.sidebar .nav-item {
+  color: #D0C6E5 !important;
+}
+
+.sidebar .nav-item:hover {
+  background: #49386B !important;
+}
+
+.sidebar .nav-item.active {
+  background: #6941C6 !important;
+  box-shadow: inset 3px 0 #C4B5FD !important;
+}
+
+.sidebar .support-card {
+  background: #382D59 !important;
+  border-color: #554477 !important;
+}
+
+.sidebar .profile {
+  border-top-color: #493B70 !important;
+}
+
+/* MEDIOPS 360 - EMERALD SIDEBAR */
+.sidebar {
+  background: linear-gradient(180deg, #064E3B 0%, #052E2B 100%) !important;
+  border-right: 1px solid #166653 !important;
+}
+
+.sidebar .brand-mark {
+  background: #10B981 !important;
+}
+
+.sidebar .brand-name span {
+  color: #6EE7B7 !important;
+}
+
+.sidebar .brand-caption,
+.sidebar .nav-label {
+  color: #A7D8C5 !important;
+}
+
+.sidebar .nav-item {
+  color: #C5E5D8 !important;
+}
+
+.sidebar .nav-item:hover {
+  background: #12634F !important;
+}
+
+.sidebar .nav-item.active {
+  background: #087F65 !important;
+  box-shadow: inset 3px 0 #6EE7B7 !important;
+}
+
+.sidebar .support-card {
+  background: #0B5947 !important;
+  border-color: #21745D !important;
+}
+
+.sidebar .profile {
+  border-top-color: #1D6653 !important;
+}
+
+/* MEDIOPS 360 - SLATE BLUE SIDEBAR */
+.sidebar {
+  background: linear-gradient(180deg, #263B55 0%, #1B2B40 100%) !important;
+  border-right: 1px solid #405672 !important;
+}
+
+.sidebar .brand-mark {
+  background: #4779A8 !important;
+}
+
+.sidebar .brand-name span {
+  color: #A9C8E8 !important;
+}
+
+.sidebar .brand-caption,
+.sidebar .nav-label {
+  color: #AABBD0 !important;
+}
+
+.sidebar .nav-item {
+  color: #D2DCE8 !important;
+}
+
+.sidebar .nav-item:hover {
+  background: #354D69 !important;
+}
+
+.sidebar .nav-item.active {
+  background: #3C5F83 !important;
+  box-shadow: inset 3px 0 #9CC5ED !important;
+}
+
+.sidebar .support-card {
+  background: #2B425D !important;
+  border-color: #49627F !important;
+}
+
+.sidebar .profile {
+  border-top-color: #405672 !important;
+}
+
+/* MEDIOPS 360 - UNIFIED PREMIUM DARK SIDEBAR */
+.sidebar {
+  background: #111C2E !important;
+  border-right: 1px solid #26364B !important;
+}
+
+.sidebar .brand-mark {
+  background: #203B4B !important;
+}
+
+.sidebar .brand-name span {
+  color: #5EEAD4 !important;
+}
+
+.sidebar .brand-caption,
+.sidebar .nav-label {
+  color: #8496AC !important;
+}
+
+.sidebar .nav-item {
+  color: #B8C6D8 !important;
+}
+
+.sidebar .nav-item:hover {
+  background: #1C2B40 !important;
+}
+
+.sidebar .nav-item.active {
+  background: #1C3542 !important;
+  color: #5EEAD4 !important;
+  box-shadow: inset 3px 0 #2DD4BF !important;
+}
+
+.sidebar .support-card {
+  background: #162338 !important;
+  border-color: #26364B !important;
+}
+
+.sidebar .profile {
+  border-top-color: #26364B !important;
+}
+
+/* MEDIOPS 360 - DARK TABLE READABILITY FIX */
+
+/* Table headers */
+.table-scroll th,
+table th {
+  color: #B8C7D9 !important;
+  background: #1B2A40 !important;
+  border-bottom: 1px solid #34465E !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  padding: 14px 12px !important;
+}
+
+/* Table body text */
+.table-scroll td,
+table td {
+  color: #DCE6F2 !important;
+  border-bottom: 1px solid #26364B !important;
+  font-size: 12px !important;
+  padding: 14px 12px !important;
+}
+
+/* Bed numbers */
+.table-scroll td strong,
+table td strong {
+  color: #F1F5F9 !important;
+  font-weight: 700 !important;
+}
+
+/* Row hover */
+.table-scroll tbody tr:hover,
+table tbody tr:hover {
+  background: #1C2B40 !important;
+}
+
+/* Status labels */
+.status-pill {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  padding: 6px 11px !important;
+  border-radius: 6px !important;
+}
+
+.status-pill.checked-in {
+  color: #6EE7B7 !important;
+  background: #123B32 !important;
+}
+
+.status-pill.waiting {
+  color: #FCD38D !important;
+  background: #49351E !important;
+}
+
+.status-pill.confirmed {
+  color: #93C5FD !important;
+  background: #1D3554 !important;
+}
+
+/* Bed status colors */
+.occupied {
+  background: #60A5FA !important;
+}
+
+.available {
+  background: #34D399 !important;
+}
+
+.maintenance {
+  background: #FBBF24 !important;
+}
+
+/* Table search field */
+.search-box {
+  background: #162338 !important;
+  border-color: #34465E !important;
+  color: #B8C7D9 !important;
+}
+
+.search-box input {
+  color: #F1F5F9 !important;
+}
+
+.search-box input::placeholder {
+  color: #91A2B8 !important;
+}
+
+/* PATIENT DIRECTORY - STATUS COLORS */
+.status-pill.admitted {
+  color: #6EE7B7 !important;
+  background: #123B32 !important;
+  border: 1px solid #23634F !important;
+}
+
+.status-pill.discharged {
+  color: #CBD5E1 !important;
+  background: #293548 !important;
+  border: 1px solid #475569 !important;
+}
+
+.status-pill.unknown {
+  color: #FCD38D !important;
+  background: #49351E !important;
+  border: 1px solid #78552A !important;
+}
+
+/* Patient discharge feedback */
+.discharge-success,
+.discharge-error {
+  margin: 12px 0;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.discharge-success {
+  background: #e8f5ed;
+  color: #176b3a;
+  border: 1px solid #b8dfc5;
+}
+
+.discharge-error {
+  background: #fff0f0;
+  color: #b42318;
+  border: 1px solid #f2c2c2;
+}
+
+/* Patient status filter */
+.patient-status-filter {
+  min-width: 150px;
+  padding: 10px 12px;
+  border: 1px solid #d8e0e8;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #263746;
+  font-size: 13px;
+  outline: none;
+  cursor: pointer;
+}
+
+.patient-status-filter:focus {
+  border-color: #4b83b8;
+  box-shadow: 0 0 0 2px rgba(75, 131, 184, 0.12);
+}

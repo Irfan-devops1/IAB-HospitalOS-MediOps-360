@@ -404,8 +404,8 @@ function App() {
         <div className="brand">
           <div className="brand-mark"><HeartPulse size={24} /></div>
           <div>
-            <div className="brand-name">MediOps <span>360</span></div>
-            <div className="brand-caption">HOSPITAL OPERATIONS</div>
+            <div className="brand-name">IAB <span>Hospital</span></div>
+            <div className="brand-caption">MULTISPECIALITY · SRINAGAR</div>
           </div>
           <button className="mobile-close" onClick={() => setMenuOpen(false)}><X size={19} /></button>
         </div>
@@ -433,9 +433,9 @@ function App() {
         <div className="sidebar-bottom">
           <div className="support-card">
             <div className="support-icon"><Stethoscope size={18} /></div>
-            <strong>Hospital operations</strong>
-            <p>One workspace for your hospital teams.</p>
-            <span>MEDIOPS 360 · DEMO</span>
+            <strong>IAB Multispeciality Hospital</strong>
+            <p>Srinagar, Jammu and Kashmir</p>
+            <span>MEDIOPS 360 · HOSPITAL PLATFORM</span>
           </div>
           <div className="profile">
             <div className="profile-avatar">AD</div>
@@ -468,7 +468,7 @@ function App() {
         <div className="page-content">
           <section className="welcome-row">
             <div>
-              <div className="eyebrow"><span className="eyebrow-line" /> HOSPITAL COMMAND CENTER</div>
+              <div className="eyebrow"><span className="eyebrow-line" /> HOSPITAL COMMAND CENTER · SRINAGAR</div>
               <h1>{activePage === "Overview" ? "Hospital Overview" : activePage}</h1>
               <p>Monitor hospital activity and coordinate daily operations.</p>
             </div>
@@ -1398,7 +1398,15 @@ function App() {
             </>
           )}
 
-          <footer className="page-footer"><span>© 2026 MediOps 360 · Hospital Operations Platform</span><span><i className="status-dot" /> Demo environment · Synthetic data</span></footer>
+          <footer className="page-footer">
+            <span>© 2026 IAB Multispeciality Hospital · MediOps 360</span>
+            <span className="developer-credit">
+              Project Developed and Deployed by <strong>Irfan Ahmad</strong> · DevOps Engineer
+              <a href="https://github.com/Irfan-devops1" target="_blank" rel="noopener noreferrer">GitHub</a>
+              <a href="https://github.com/Irfan-devops1/MediOps-360" target="_blank" rel="noopener noreferrer">Project Repository</a>
+            </span>
+            <span><i className="status-dot" /> Demo environment · Synthetic data</span>
+          </footer>
         </div>
       </main>
     </div>

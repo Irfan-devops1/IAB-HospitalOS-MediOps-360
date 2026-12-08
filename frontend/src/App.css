@@ -1005,3 +1005,237 @@ table tbody tr:hover {
   border-color: #4b83b8;
   box-shadow: 0 0 0 2px rgba(75, 131, 184, 0.12);
 }
+
+/* IAB HOSPITAL - DEVELOPER CREDIT */
+.developer-credit {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  color: #8994a6;
+}
+
+.developer-credit strong {
+  color: #d5e2f1;
+}
+
+.developer-credit a {
+  color: #67a2ff;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.developer-credit a:hover {
+  text-decoration: underline;
+}
+
+/* IAB HOSPITAL - DASHBOARD ICON SIZE ENHANCEMENT */
+
+/* Sidebar navigation */
+.sidebar .nav-item svg {
+  width: 22px !important;
+  height: 22px !important;
+  flex-shrink: 0;
+}
+
+/* Hospital logo */
+.sidebar .brand-mark svg {
+  width: 30px !important;
+  height: 30px !important;
+}
+
+/* Dashboard statistic cards */
+.stat-icon svg {
+  width: 23px !important;
+  height: 23px !important;
+}
+
+/* Recent activity icons */
+.activity-icon svg {
+  width: 22px !important;
+  height: 22px !important;
+}
+
+/* Hospital support icon */
+.support-icon svg {
+  width: 24px !important;
+  height: 24px !important;
+}
+
+/* Header and toolbar icons */
+.topbar svg,
+.welcome-actions svg {
+  width: 21px !important;
+  height: 21px !important;
+}
+
+/* Action buttons */
+.icon-button svg {
+  width: 22px !important;
+  height: 22px !important;
+}
+
+/* Consistent icon spacing */
+.stat-icon,
+.activity-icon {
+  flex-shrink: 0;
+}
+
+
+/* IAB HOSPITAL - HOMEPAGE BRANDING HEADING */
+.welcome-row .eyebrow {
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  letter-spacing: 1.2px !important;
+  color: #3D79B8 !important;
+  gap: 0 !important;
+  margin-bottom: 12px !important;
+}
+
+.welcome-row .eyebrow-line {
+  display: none !important;
+}
+
+
+/* IAB HOSPITAL - COMPACT HOMEPAGE PHOTOGRAPH */
+.hospital-photo-wrap {
+  width: 100%;
+  margin: 0 0 22px;
+}
+.hospital-photo {
+  display: block;
+  width: 100%;
+  height: 145px;
+  object-fit: cover;
+  object-position: center 43%;
+  border-radius: 13px;
+  border: 1px solid #DCE7F0;
+}
+.hospital-photo-caption {
+  margin-top: 5px;
+  text-align: right;
+  color: #8293A3;
+  font-size: 10px;
+}
+
+
+/* ==========================================
+   MEDIOPS 360 - FINAL DARK HOSPITAL THEME
+========================================== */
+
+html,
+body,
+#root,
+.app-shell {
+  min-height: 100%;
+  background: #0B1220 !important;
+  background-image: none !important;
+}
+
+.main-content,
+.page-content {
+  background: #0B1220 !important;
+  color: #E5EDF7 !important;
+}
+
+.topbar {
+  background: #111C2E !important;
+  border-bottom: 1px solid #26364D !important;
+}
+
+.stat-card,
+.panel {
+  background: #162338 !important;
+  border: 1px solid #293B54 !important;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.20) !important;
+  color: #E5EDF7 !important;
+}
+
+.welcome-row h1,
+.panel-header h2,
+.stat-value,
+.patient-cell strong,
+.department-top strong,
+.activity-description strong {
+  color: #F1F5F9 !important;
+}
+
+.welcome-row .eyebrow {
+  color: #67B8FF !important;
+  font-size: 12px !important;
+  letter-spacing: 1.1px !important;
+  margin-bottom: 12px !important;
+  text-shadow: none !important;
+}
+
+.welcome-row p,
+.panel-header p,
+.stat-top,
+.stat-footer,
+.department-bottom,
+.chart-legend,
+.bed-legend,
+.appointment-count {
+  color: #A8B8CC !important;
+}
+
+th {
+  background: #1D2D43 !important;
+  color: #C7D5E6 !important;
+  border-color: #30435C !important;
+}
+
+td {
+  background: transparent !important;
+  color: #D4DFEC !important;
+  border-color: #293B54 !important;
+}
+
+.page-footer {
+  background: #111C2E !important;
+  border: 1px solid #293B54 !important;
+  color: #A8B8CC !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+.page-footer span,
+.page-footer a {
+  color: #AFC9E8 !important;
+}
+
+.developer-credit strong {
+  color: #67B8FF !important;
+}
+
+/* Preserve sidebar branding */
+.sidebar {
+  background: linear-gradient(180deg, #123B50 0%, #0D293D 100%) !important;
+  border-right: 1px solid #24516A !important;
+}
+
+.sidebar .brand-mark {
+  background: #14B8A6 !important;
+  color: #FFFFFF !important;
+}
+
+.sidebar .brand-name {
+  font-size: 23px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0 !important;
+  line-height: 1.35 !important;
+}
+
+.sidebar .brand-caption {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 1.1px !important;
+  line-height: 1.6 !important;
+  margin-top: 5px !important;
+  color: #91B7C8 !important;
+}
+
+/* Keep homepage branding clean */
+.home-hospital-logo {
+  display: none !important;
+}

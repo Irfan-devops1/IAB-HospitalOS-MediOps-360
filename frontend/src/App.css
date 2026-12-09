@@ -1239,3 +1239,154 @@ td {
 .home-hospital-logo {
   display: none !important;
 }
+
+/* Patient-flow chart: discharge legend */
+.chart-legend .legend-discharge {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 5px;
+  border-radius: 2px;
+  background: #e59a45;
+}
+
+/* Patient admission workflow */
+.patient-directory-header { align-items: center; }
+.patient-header-actions { display: flex; align-items: center; gap: 14px; }
+.admission-success,
+.admission-error {
+  margin-top: 14px;
+  padding: 11px 13px;
+  border-radius: 7px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.admission-success {
+  color: #8ce2c0;
+  background: #12382f;
+  border: 1px solid #24634e;
+}
+.admission-error {
+  color: #ffb4b4;
+  background: #401f2a;
+  border: 1px solid #713544;
+}
+.admission-form-panel {
+  margin: 18px 0;
+  padding: 18px;
+  border: 1px solid #344b68;
+  border-radius: 10px;
+  background: #101d30;
+}
+.admission-form-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 17px;
+}
+.admission-form-heading h3 {
+  margin: 0 0 5px;
+  color: #f1f5f9;
+  font-size: 14px;
+}
+.admission-form-heading p {
+  margin: 0;
+  color: #a8b8cc;
+  font-size: 11px;
+}
+.admission-close-button {
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  color: #b8c7d9;
+  background: transparent;
+  border: 1px solid #344b68;
+  border-radius: 6px;
+}
+.admission-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.admission-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  color: #cbd8e8;
+  font-size: 11px;
+}
+.admission-field > span { font-weight: 600; }
+.admission-field > span b { color: #ff9b9b; }
+.admission-field input,
+.admission-field select {
+  width: 100%;
+  min-height: 39px;
+  padding: 9px 10px;
+  color: #e5edf7;
+  background: #17283e;
+  border: 1px solid #3a506c;
+  border-radius: 6px;
+  outline: none;
+  font: inherit;
+  font-size: 12px;
+}
+.admission-field input:focus,
+.admission-field select:focus { border-color: #67b8ff; }
+.admission-field input::placeholder { color: #8294aa; }
+.admission-field select:disabled { opacity: .55; cursor: not-allowed; }
+.admission-field-wide { grid-column: 1 / -1; }
+.admission-no-beds { color: #ffbd78; font-size: 10px; }
+.admission-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 9px;
+  padding-top: 4px;
+}
+.admission-form-actions button:disabled,
+.admission-close-button:disabled { opacity: .6; cursor: not-allowed; }
+.admission-cancel-button {
+  padding: 10px 14px;
+  color: #d2deeb;
+  background: #26384f;
+  border: 1px solid #405570;
+  border-radius: 7px;
+  font-size: 11px;
+}
+@media (max-width: 700px) {
+  .patient-directory-header { align-items: flex-start; flex-direction: column; }
+  .patient-header-actions { width: 100%; justify-content: space-between; }
+  .admission-form { grid-template-columns: 1fr; }
+  .admission-field-wide { grid-column: auto; }
+  .admission-form-actions { flex-wrap: wrap; }
+}
+
+
+/* Clickable Daily Report date calendar */
+.date-chip-control {
+  position: relative;
+  cursor: pointer;
+  user-select: none;
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.date-chip-control:hover {
+  border-color: var(--primary) !important;
+}
+
+.date-chip-control:focus-within {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.date-chip-control input[type="date"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}

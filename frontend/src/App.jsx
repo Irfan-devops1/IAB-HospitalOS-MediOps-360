@@ -54,6 +54,10 @@ const navigation = [
 ];
 
 function App() {
+  const [selectedReportDate, setSelectedReportDate] = useState(
+    () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
+      .toISOString().slice(0, 10)
+  );
   const [activePage, setActivePage] = useState("Overview");
   const [menuOpen, setMenuOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -67,6 +71,16 @@ function App() {
   const [dischargingPatient, setDischargingPatient] = useState(null);
   const [dischargeMessage, setDischargeMessage] = useState("");
   const [dischargeError, setDischargeError] = useState("");
+  const [showAdmissionForm, setShowAdmissionForm] = useState(false);
+  const [admissionSaving, setAdmissionSaving] = useState(false);
+  const [admissionError, setAdmissionError] = useState("");
+  const [admissionMessage, setAdmissionMessage] = useState("");
+  const [admissionDepartments, setAdmissionDepartments] = useState([]);
+  const [admissionBeds, setAdmissionBeds] = useState([]);
+  const [admissionForm, setAdmissionForm] = useState({
+    full_name: "", age: "", gender: "", address: "",
+    department_id: "", bed_id: ""
+  });
   const [appointmentRecords, setAppointmentRecords] = useState([]);
   const [beds, setBeds] = useState([]);
   const [departments, setDepartments] = useState([]);
@@ -101,13 +115,15 @@ function App() {
       try {
         setDashboardError("");
 
+        const dateQuery = `date=${encodeURIComponent(selectedReportDate)}&nocache=${Date.now()}`;
+
         const [dashboardResponse, emergencyResponse] = await Promise.all([
-          fetch(`/api/dashboard?nocache=${Date.now()}`, { cache: "no-store" }),
-          fetch(`/api/emergencies/stats?nocache=${Date.now()}`, { cache: "no-store" })
+          fetch(`/api/dashboard?${dateQuery}`, { cache: "no-store" }),
+          fetch(`/api/emergencies/stats?${dateQuery}`, { cache: "no-store" })
         ]);
 
         if (!dashboardResponse.ok || !emergencyResponse.ok) {
-          throw new Error("Unable to load live dashboard data");
+          throw new Error("Unable to load dashboard data for the selected date");
         }
 
         const [dashboard, emergencyStats] = await Promise.all([
@@ -123,7 +139,7 @@ function App() {
     };
 
     fetchDashboard();
-  }, [activePage]);
+  }, [activePage, selectedReportDate]);
 
   useEffect(() => {
     if (activePage !== "Patients") return;
@@ -333,7 +349,7 @@ function App() {
       setPatients(await patientsResponse.json());
 
       const dashboardResponse = await fetch(
-        `/api/dashboard?nocache=${Date.now()}`,
+        `/api/dashboard?date=${encodeURIComponent(selectedReportDate)}&nocache=${Date.now()}`,
         { cache: "no-store" }
       );
 
@@ -347,12 +363,101 @@ function App() {
     }
   };
 
+  const openAdmissionForm = async () => {
+    setAdmissionError("");
+    setAdmissionMessage("");
+    setAdmissionForm({
+      full_name: "", age: "", gender: "", address: "",
+      department_id: "", bed_id: ""
+    });
+
+    try {
+      const [dr, br] = await Promise.all([
+        fetch(`/api/departments?nocache=${Date.now()}`, { cache: "no-store" }),
+        fetch(`/api/beds?nocache=${Date.now()}`, { cache: "no-store" })
+      ]);
+
+      if (!dr.ok || !br.ok) {
+        throw new Error("Unable to load departments or bed availability.");
+      }
+
+      const [departmentData, bedData] = await Promise.all([
+        dr.json(), br.json()
+      ]);
+
+      setAdmissionDepartments(departmentData);
+      setAdmissionBeds(bedData);
+      setShowAdmissionForm(true);
+    } catch (error) {
+      setAdmissionError(error.message);
+    }
+  };
+
+  const handleAdmissionSubmit = async (event) => {
+    event.preventDefault();
+    setAdmissionSaving(true);
+    setAdmissionError("");
+    setAdmissionMessage("");
+
+    try {
+      const response = await fetch("/api/patients", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(admissionForm)
+      });
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || "Unable to admit patient.");
+      }
+
+      const successMessage =
+        `${result.patient.patient_code} · ${result.patient.full_name} admitted successfully.`;
+
+      // The admission is committed. Close the form before refreshing dashboard data.
+      setAdmissionMessage(successMessage);
+      setShowAdmissionForm(false);
+
+      try {
+        const [pr, br, dr] = await Promise.all([
+          fetch(`/api/patients?nocache=${Date.now()}`, { cache: "no-store" }),
+          fetch(`/api/beds?nocache=${Date.now()}`, { cache: "no-store" }),
+          fetch(`/api/dashboard?date=${encodeURIComponent(selectedReportDate)}&nocache=${Date.now()}`, { cache: "no-store" })
+        ]);
+
+        if (!pr.ok || !br.ok) {
+          throw new Error("Dashboard refresh unavailable.");
+        }
+
+        const [patientData, bedData] = await Promise.all([
+          pr.json(), br.json()
+        ]);
+
+        setPatients(patientData);
+        setAdmissionBeds(bedData);
+
+        if (dr.ok) setDashboardData(await dr.json());
+      } catch (refreshError) {
+        console.error("Admission succeeded, but dashboard refresh failed:", refreshError);
+        setAdmissionMessage(
+          `${successMessage} Please reload the page to refresh the dashboard.`
+        );
+      }
+    } catch (error) {
+      setAdmissionError(error.message || "Unable to admit patient.");
+    } finally {
+      setAdmissionSaving(false);
+    }
+  };
+
   const visibleAppointments = appointmentRecords
     .filter((item) =>
-      new Date(item.appointment_date).toDateString() === new Date().toDateString()
+      item.appointment_date &&
+      !Number.isNaN(new Date(item.appointment_date).getTime()) &&
+      item.appointment_date.slice(0, 10) === selectedReportDate
     )
     .filter((item) =>
-      `${item.patient_name} ${item.doctor_name} ${item.department}`
+      `${item.patient_name || ""} ${item.doctor_name || ""} ${item.department || ""}`
         .toLowerCase()
         .includes(search.toLowerCase())
     );
@@ -371,7 +476,7 @@ function App() {
   });
 
   const visibleAppointmentRecords = appointmentRecords.filter((item) =>
-    `${item.patient_name} ${item.doctor_name} ${item.department} ${item.status}`
+    `${item.patient_name || ""} ${item.doctor_name || ""} ${item.department || ""} ${item.status || ""}`
       .toLowerCase()
       .includes(search.toLowerCase())
   );
@@ -420,7 +525,14 @@ function App() {
             >
               <Icon size={18} />
               <span>{label}</span>
-              {label === "Emergency" && <span className="nav-alert">3</span>}
+              {label === "Emergency" &&
+                (Number(dashboardEmergencyStats?.waiting ?? emergencyStats.waiting ?? 0) +
+                  Number(dashboardEmergencyStats?.in_progress ?? emergencyStats.in_progress ?? 0)) > 0 && (
+                  <span className="nav-alert">
+                    {Number(dashboardEmergencyStats?.waiting ?? emergencyStats.waiting ?? 0) +
+                      Number(dashboardEmergencyStats?.in_progress ?? emergencyStats.in_progress ?? 0)}
+                  </span>
+                )}
             </button>
           ))}
         </nav>
@@ -473,20 +585,181 @@ function App() {
               <p>Monitor hospital activity and coordinate daily operations.</p>
             </div>
             <div className="welcome-actions">
-              <div className="date-chip"><CalendarDays size={16} /> {new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</div>
+              <label className="date-chip date-chip-control">
+                <CalendarDays size={16} />
+                <span>
+                  {new Date(`${selectedReportDate}T00:00:00`).toLocaleDateString("en-IN", {
+                    weekday: "long",
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric"
+                  })}
+                </span>
+                <ChevronDown size={14} />
+                <input
+                  type="date"
+                  aria-label="Select Daily Report date"
+                  value={selectedReportDate}
+                  onChange={(event) => setSelectedReportDate(event.target.value)}
+                />
+              </label>
               <button className="primary-button"><ClipboardList size={16} /> Daily Report</button>
             </div>
           </section>
 
           {activePage === "Patients" ? (
             <section className="panel patient-directory-panel">
-              <div className="panel-header">
+              <div className="panel-header patient-directory-header">
                 <div>
                   <h2>Patient Directory</h2>
                   <p>Patient records loaded from the MediOps 360 database</p>
                 </div>
-                <span className="appointment-count">{patients.length} patients</span>
+                <div className="patient-header-actions">
+                  <span className="appointment-count">{patients.length} patients</span>
+                  <button className="primary-button" onClick={openAdmissionForm}>
+                    <Users size={16} /> Admit Patient
+                  </button>
+                </div>
               </div>
+
+              {admissionMessage && (
+                <div className="admission-success" role="status">{admissionMessage}</div>
+              )}
+
+              {admissionError && !showAdmissionForm && (
+                <div className="admission-error" role="alert">{admissionError}</div>
+              )}
+
+              {showAdmissionForm && (
+                <div className="admission-form-panel">
+                  <div className="admission-form-heading">
+                    <div>
+                      <h3>Register and Admit Patient</h3>
+                      <p>Enter patient details and assign an available bed.</p>
+                    </div>
+                    <button
+                      type="button"
+                      className="admission-close-button"
+                      onClick={() => setShowAdmissionForm(false)}
+                      disabled={admissionSaving}
+                      aria-label="Close admission form"
+                    >
+                      <X size={18} />
+                    </button>
+                  </div>
+
+                  {admissionError && (
+                    <div className="admission-error" role="alert">{admissionError}</div>
+                  )}
+
+                  <form className="admission-form" onSubmit={handleAdmissionSubmit}>
+                    <label className="admission-field admission-field-wide">
+                      <span>Patient full name <b>*</b></span>
+                      <input
+                        type="text"
+                        maxLength="150"
+                        required
+                        value={admissionForm.full_name}
+                        onChange={(e) => setAdmissionForm({ ...admissionForm, full_name: e.target.value })}
+                        placeholder="Enter patient's full name"
+                      />
+                    </label>
+
+                    <label className="admission-field">
+                      <span>Age</span>
+                      <input
+                        type="number" min="0" max="120" step="1"
+                        value={admissionForm.age}
+                        onChange={(e) => setAdmissionForm({ ...admissionForm, age: e.target.value })}
+                        placeholder="Age"
+                      />
+                    </label>
+
+                    <label className="admission-field">
+                      <span>Gender</span>
+                      <select
+                        value={admissionForm.gender}
+                        onChange={(e) => setAdmissionForm({ ...admissionForm, gender: e.target.value })}
+                      >
+                        <option value="">Not specified</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                      </select>
+                    </label>
+
+                    <label className="admission-field admission-field-wide">
+                      <span>Address</span>
+                      <input
+                        type="text"
+                        value={admissionForm.address}
+                        onChange={(e) => setAdmissionForm({ ...admissionForm, address: e.target.value })}
+                        placeholder="Patient address"
+                      />
+                    </label>
+
+                    <label className="admission-field">
+                      <span>Department <b>*</b></span>
+                      <select
+                        required
+                        value={admissionForm.department_id}
+                        onChange={(e) => setAdmissionForm({
+                          ...admissionForm,
+                          department_id: e.target.value,
+                          bed_id: ""
+                        })}
+                      >
+                        <option value="">Select department</option>
+                        {admissionDepartments.map((d) => (
+                          <option key={d.id} value={d.id}>{d.name}</option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <label className="admission-field">
+                      <span>Available bed <b>*</b></span>
+                      <select
+                        required
+                        disabled={!admissionForm.department_id}
+                        value={admissionForm.bed_id}
+                        onChange={(e) => setAdmissionForm({ ...admissionForm, bed_id: e.target.value })}
+                      >
+                        <option value="">Select available bed</option>
+                        {admissionBeds
+                          .filter((bed) =>
+                            bed.status === "Available" &&
+                            admissionDepartments.find(
+                              (d) => String(d.id) === String(admissionForm.department_id)
+                            )?.name === bed.department
+                          )
+                          .map((bed) => (
+                            <option key={bed.id} value={bed.id}>{bed.bed_number}</option>
+                          ))}
+                      </select>
+                      {admissionForm.department_id && !admissionBeds.some((bed) =>
+                        bed.status === "Available" &&
+                        admissionDepartments.find(
+                          (d) => String(d.id) === String(admissionForm.department_id)
+                        )?.name === bed.department
+                      ) && <small className="admission-no-beds">No available beds in this department.</small>}
+                    </label>
+
+                    <div className="admission-form-actions admission-field-wide">
+                      <button
+                        type="button"
+                        className="admission-cancel-button"
+                        onClick={() => setShowAdmissionForm(false)}
+                        disabled={admissionSaving}
+                      >
+                        Cancel
+                      </button>
+                      <button type="submit" className="primary-button" disabled={admissionSaving}>
+                        {admissionSaving ? "Admitting..." : "Confirm Admission"}
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              )}
 
               <div className="table-tools">
                 <div className="search-box">
@@ -637,19 +910,29 @@ function App() {
                     </tr>
                   </thead>
                   <tbody>
-                    {visibleAppointmentRecords.map((item) => (
-                      <tr key={item.id}>
-                        <td>{item.patient_name}</td>
-                        <td>{item.doctor_name}</td>
-                        <td>{item.department}</td>
-                        <td>{new Date(item.appointment_date).toLocaleString()}</td>
-                        <td>
-                          <span className={`status-pill ${item.status.toLowerCase().replace(/\s+/g, "-")}`}>
-                            <i />{item.status}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
+                    {visibleAppointmentRecords.map((item) => {
+                      const status = item.status || "Not recorded";
+                      const statusClass = status.toLowerCase().replace(/\s+/g, "-");
+
+                      return (
+                        <tr key={item.id}>
+                          <td>{item.patient_name || "Not recorded"}</td>
+                          <td>{item.doctor_name || "Not assigned"}</td>
+                          <td>{item.department || "Not assigned"}</td>
+                          <td>
+                            {item.appointment_date &&
+                            !Number.isNaN(new Date(item.appointment_date).getTime())
+                              ? new Date(item.appointment_date).toLocaleString()
+                              : "Date not recorded"}
+                          </td>
+                          <td>
+                            <span className={`status-pill ${statusClass}`}>
+                              <i />{status}
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })}
                     {visibleAppointmentRecords.length === 0 && (
                       <tr><td colSpan="5" className="empty-state">No matching appointments found.</td></tr>
                     )}
@@ -1200,26 +1483,49 @@ function App() {
             <>
           <section className="stats-grid">
             <div className="stat-card">
-              <div className="stat-top"><span>Total Patients</span><div className="stat-icon blue-bg"><Users size={19} /></div></div>
+              <div className="stat-top"><span>Admissions on Selected Date</span><div className="stat-icon blue-bg"><Users size={19} /></div></div>
               <div className="stat-value">{dashboardData ? Number(dashboardData.patients.total) : "--"}</div>
-              <div className="stat-footer"><span>{dashboardData ? `${Number(dashboardData.patients.admitted)} admitted` : "Loading..."}</span><span>{dashboardError || "Live database data"}</span></div>
+              <div className="stat-footer"><span>{dashboardData ? "Recorded admissions" : "Loading..."}</span><span>{dashboardError || "Selected date"}</span></div>
               <div className="stat-accent blue-accent" />
             </div>
             <div className="stat-card">
               <div className="stat-top"><span>Occupied Beds</span><div className="stat-icon purple-bg"><BedDouble size={19} /></div></div>
-              <div className="stat-value">{dashboardData ? <>{Number(dashboardData.beds.occupied)} <small>/ {Number(dashboardData.beds.total)}</small></> : "--"}</div>
-              <div className="stat-footer"><span>{dashboardData && Number(dashboardData.beds.total) > 0 ? `${Math.round(Number(dashboardData.beds.occupied) / Number(dashboardData.beds.total) * 100)}% occupancy` : "Loading..."}</span><span>{dashboardData ? `${Number(dashboardData.beds.available)} available` : ""}</span></div>
-              <div className="mini-progress"><span style={{ width: `${dashboardData && Number(dashboardData.beds.total) > 0 ? Number(dashboardData.beds.occupied) / Number(dashboardData.beds.total) * 100 : 0}%` }} /></div>
+              <div className="stat-value">
+                {dashboardData?.beds?.history_available
+                  ? <>{Number(dashboardData.beds.occupied)} <small>/ {Number(dashboardData.beds.total)}</small></>
+                  : dashboardData ? "--" : "--"}
+              </div>
+              <div className="stat-footer">
+                <span>
+                  {dashboardData
+                    ? dashboardData.beds.history_available
+                      ? `${Math.round(Number(dashboardData.beds.occupied) / Number(dashboardData.beds.total) * 100)}% occupancy`
+                      : "Historical data unavailable"
+                    : "Loading..."}
+                </span>
+                <span>
+                  {dashboardData?.beds?.history_available
+                    ? `${Number(dashboardData.beds.available)} available`
+                    : ""}
+                </span>
+              </div>
+              <div className="mini-progress">
+                <span style={{
+                  width: `${dashboardData?.beds?.history_available && Number(dashboardData.beds.total) > 0
+                    ? Number(dashboardData.beds.occupied) / Number(dashboardData.beds.total) * 100
+                    : 0}%`
+                }} />
+              </div>
             </div>
             <div className="stat-card">
-              <div className="stat-top"><span>Today's Appointments</span><div className="stat-icon green-bg"><CalendarDays size={19} /></div></div>
+              <div className="stat-top"><span>Selected Date Appointments</span><div className="stat-icon green-bg"><CalendarDays size={19} /></div></div>
               <div className="stat-value">{dashboardData ? Number(dashboardData.appointments.total) : "--"}</div>
-              <div className="stat-footer"><span>{dashboardData ? `${Number(dashboardData.appointments.scheduled)} scheduled` : "Loading..."}</span><span>today</span></div>
+              <div className="stat-footer"><span>{dashboardData ? `${Number(dashboardData.appointments.scheduled)} scheduled` : "Loading..."}</span><span>selected date</span></div>
               <div className="stat-accent green-accent" />
             </div>
             <div className="stat-card">
-              <div className="stat-top"><span>Active Emergencies</span><div className="stat-icon orange-bg"><ShieldAlert size={19} /></div></div>
-              <div className="stat-value">{dashboardEmergencyStats ? Number(dashboardEmergencyStats.waiting) + Number(dashboardEmergencyStats.in_progress) : "--"}</div>
+              <div className="stat-top"><span>Emergencies Reported</span><div className="stat-icon orange-bg"><ShieldAlert size={19} /></div></div>
+              <div className="stat-value">{dashboardEmergencyStats ? Number(dashboardEmergencyStats.total) : "--"}</div>
               <div className="stat-footer"><span className="trend warning"><CircleDot size={13} /> {dashboardEmergencyStats ? Number(dashboardEmergencyStats.critical) : 0} critical cases</span><span>{dashboardEmergencyStats ? `${Number(dashboardEmergencyStats.resolved)} resolved` : "Loading..."}</span></div>
               <div className="stat-accent orange-accent" />
             </div>
@@ -1228,33 +1534,65 @@ function App() {
           <section className="dashboard-grid">
             <div className="panel admissions-panel">
               <div className="panel-header">
-                <div><h2>Patient Flow</h2><p>Admissions and discharges over the last 7 days</p></div>
+                <div><h2>Patient Flow</h2><p>{`Seven days ending ${new Date(`${selectedReportDate}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}`}</p></div>
                 <button className="select-chip">This week <ChevronDown size={14} /></button>
               </div>
-              <div className="chart-legend"><span><i className="legend-blue" /> Admissions</span></div>
+              <div className="chart-legend">
+                <span><i className="legend-blue" /> Admissions</span>
+                <span><i className="legend-discharge" /> Discharges</span>
+              </div>
               <div className="chart-wrap">
                 <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={(dashboardData?.patient_flow || []).map(item => ({ day: item.day, admissions: Number(item.admissions) }))} margin={{ top: 10, right: 8, left: -18, bottom: 0 }}>
+                  <AreaChart
+                    data={(dashboardData?.patient_flow || []).map(item => ({
+                      day: item.day,
+                      admissions: Number(item.admissions || 0),
+                      discharges: Number(item.discharges || 0)
+                    }))}
+                    margin={{ top: 10, right: 8, left: -18, bottom: 0 }}
+                  >
                     <defs>
-                      <linearGradient id="admissionFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#4779ed" stopOpacity={0.22} /><stop offset="95%" stopColor="#4779ed" stopOpacity={0} /></linearGradient>
+                      <linearGradient id="admissionFill" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#4779ed" stopOpacity={0.22} />
+                        <stop offset="95%" stopColor="#4779ed" stopOpacity={0} />
+                      </linearGradient>
+                      <linearGradient id="dischargeFill" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#e59a45" stopOpacity={0.20} />
+                        <stop offset="95%" stopColor="#e59a45" stopOpacity={0} />
+                      </linearGradient>
                     </defs>
                     <CartesianGrid stroke="#edf0f5" strokeDasharray="4 4" vertical={false} />
                     <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: "#8a94a6", fontSize: 12 }} dy={10} />
                     <YAxis axisLine={false} tickLine={false} tick={{ fill: "#8a94a6", fontSize: 12 }} />
                     <Tooltip contentStyle={{ border: "1px solid #e8ecf2", borderRadius: 10, fontSize: 12 }} />
                     <Area type="monotone" dataKey="admissions" name="Admissions" stroke="#4779ed" strokeWidth={2.5} fill="url(#admissionFill)" />
+                    <Area type="monotone" dataKey="discharges" name="Discharges" stroke="#e59a45" strokeWidth={2.5} fill="url(#dischargeFill)" />
                   </AreaChart>
                 </ResponsiveContainer>
               </div>
               <div className="chart-summary">
-                <div><span>Admissions (7 days)</span><strong>{(dashboardData?.patient_flow || []).reduce((sum, item) => sum + Number(item.admissions), 0)}</strong></div>
-                <div><span>Discharges</span><strong>Not tracked</strong></div>
-                <div><span>Net patient flow</span><strong className="blue-text">—</strong></div>
+                <div>
+                  <span>Admissions (7 days)</span>
+                  <strong>{(dashboardData?.patient_flow || []).reduce((sum, item) => sum + Number(item.admissions || 0), 0)}</strong>
+                </div>
+                <div>
+                  <span>Discharges (7 days)</span>
+                  <strong>{(dashboardData?.patient_flow || []).reduce((sum, item) => sum + Number(item.discharges || 0), 0)}</strong>
+                </div>
+                <div>
+                  <span>Net patient flow</span>
+                  <strong className="blue-text">
+                    {(dashboardData?.patient_flow || []).reduce(
+                      (sum, item) => sum + Number(item.admissions || 0) - Number(item.discharges || 0),
+                      0
+                    )}
+                  </strong>
+                </div>
               </div>
             </div>
 
             <div className="panel occupancy-panel">
-              <div className="panel-header"><div><h2>Bed Occupancy</h2><p>Current hospital capacity</p></div><button className="more-button"><MoreHorizontal size={20} /></button></div>
+              <div className="panel-header"><div><h2>Bed Occupancy</h2><p>Bed status for the selected date</p></div><button className="more-button"><MoreHorizontal size={20} /></button></div>
               <div className="occupancy-center">
                 <div className="donut">
                   <svg viewBox="0 0 160 160">
@@ -1262,17 +1600,22 @@ function App() {
                     <circle cx="80" cy="80" r="65" className="donut-value" />
                   </svg>
                   <div className="donut-label">
-                    <strong>{dashboardData && Number(dashboardData.beds.total) > 0
+                    <strong>{dashboardData?.beds?.history_available && Number(dashboardData.beds.total) > 0
                       ? `${(Number(dashboardData.beds.occupied) / Number(dashboardData.beds.total) * 100).toFixed(1)}%`
                       : "--"}</strong>
-                    <span>Occupied</span>
+                    <span>{dashboardData
+                      ? dashboardData.beds.history_available ? "Occupied" : "History unavailable"
+                      : "Loading..."}</span>
                   </div>
                 </div>
               </div>
               <div className="bed-legend">
-                <div><span className="legend-square occupied" /> <span>Occupied beds</span><strong>{dashboardData ? Number(dashboardData.beds.occupied) : "--"}</strong></div>
-                <div><span className="legend-square available" /> <span>Available beds</span><strong>{dashboardData ? Number(dashboardData.beds.available) : "--"}</strong></div>
-                <div><span className="legend-square maintenance" /> <span>Maintenance</span><strong>{dashboardData ? Number(dashboardData.beds.maintenance) : "--"}</strong></div>
+                <div><span className="legend-square occupied" /> <span>Occupied beds</span><strong>{dashboardData?.beds?.history_available ? Number(dashboardData.beds.occupied) : "--"}</strong></div>
+                <div><span className="legend-square available" /> <span>Available beds</span><strong>{dashboardData?.beds?.history_available ? Number(dashboardData.beds.available) : "--"}</strong></div>
+                <div><span className="legend-square maintenance" /> <span>Maintenance</span><strong>{dashboardData?.beds?.history_available ? Number(dashboardData.beds.maintenance) : "--"}</strong></div>
+                {dashboardData && !dashboardData.beds.history_available && (
+                  <p className="empty-state">Historical bed occupancy is unavailable for this date. Tracking began on 9 December 2026.</p>
+                )}
               </div>
               <button className="text-link" onClick={() => setActivePage("Bed Management")}>View bed management <ArrowUpRight size={15} /></button>
             </div>
@@ -1281,7 +1624,7 @@ function App() {
           <section className="lower-grid">
             <div className="panel appointments-panel">
               <div className="panel-header">
-                <div><h2>Today's Appointments</h2><p>Upcoming patient visits and schedules</p></div>
+                <div><h2>Appointments for Selected Date</h2><p>Patient visits scheduled on the chosen date</p></div>
                 <button className="text-link" onClick={() => setActivePage("Appointments")}>View all <ArrowUpRight size={15} /></button>
               </div>
               <div className="table-tools">
@@ -1293,7 +1636,9 @@ function App() {
                   <thead><tr><th>PATIENT</th><th>DEPARTMENT</th><th>TIME</th><th>STATUS</th></tr></thead>
                   <tbody>
                     {visibleAppointments.map((item, index) => {
-                      const initials = item.patient_name
+                      const patientName = item.patient_name || "Not recorded";
+                      const status = item.status || "Not recorded";
+                      const initials = patientName
                         .split(/\s+/)
                         .map((part) => part[0])
                         .join("")
@@ -1306,28 +1651,40 @@ function App() {
                           <td>
                             <div className="patient-cell">
                               <div className={`patient-avatar ${avatarColors[index % avatarColors.length]}`}>{initials}</div>
-                              <div><strong>{item.patient_name}</strong><span>Appointment #{item.id}</span></div>
+                              <div><strong>{patientName}</strong><span>Appointment #{item.id}</span></div>
                             </div>
                           </td>
-                          <td>{item.department}</td>
-                          <td><span className="time-cell"><Clock3 size={13} /> {new Date(item.appointment_date).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span></td>
-                          <td><span className={`status-pill ${item.status.toLowerCase().replace(/\s+/g, "-")}`}><i />{item.status}</span></td>
+                          <td>{item.department || "Not assigned"}</td>
+                          <td>
+                            <span className="time-cell">
+                              <Clock3 size={13} />
+                              {new Date(item.appointment_date).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                            </span>
+                          </td>
+                          <td>
+                            <span className={`status-pill ${status.toLowerCase().replace(/\s+/g, "-")}`}>
+                              <i />{status}
+                            </span>
+                          </td>
                         </tr>
                       );
                     })}
-                    {visibleAppointments.length === 0 && <tr><td colSpan="4" className="empty-state">No appointments scheduled for today.</td></tr>}
+                    {visibleAppointments.length === 0 && <tr><td colSpan="4" className="empty-state">No appointments scheduled for the selected date.</td></tr>}
                   </tbody>
                 </table>
               </div>
             </div>
 
             <div className="panel departments-panel">
-              <div className="panel-header"><div><h2>Department Activity</h2><p>Patient load by department</p></div><button className="more-button"><MoreHorizontal size={20} /></button></div>
+              <div className="panel-header"><div><h2>Department Activity</h2><p>Bed occupancy by department; patient counts are current</p></div><button className="more-button"><MoreHorizontal size={20} /></button></div>
               <div className="department-list">
                 {(dashboardData?.departments || []).map((dept, index) => {
-                  const registeredBeds = Number(dept.registered_beds);
-                  const occupiedBeds = Number(dept.occupied_beds);
-                  const occupancy = registeredBeds > 0 ? Math.round((occupiedBeds / registeredBeds) * 100) : 0;
+                  const historyAvailable = Boolean(dept.history_available);
+                  const registeredBeds = historyAvailable ? Number(dept.registered_beds) : 0;
+                  const occupiedBeds = historyAvailable ? Number(dept.occupied_beds) : 0;
+                  const occupancy = historyAvailable && registeredBeds > 0
+                    ? Math.round((occupiedBeds / registeredBeds) * 100)
+                    : 0;
                   const colors = ["blue", "purple", "green", "orange", "blue"];
 
                   return (
@@ -1340,8 +1697,10 @@ function App() {
                         <span className={colors[index % colors.length]} style={{ width: `${occupancy}%` }} />
                       </div>
                       <div className="department-bottom">
-                        <span>Registered-bed occupancy ({occupiedBeds}/{registeredBeds})</span>
-                        <span>{occupancy}%</span>
+                        <span>{historyAvailable
+                          ? `Registered-bed occupancy (${occupiedBeds}/${registeredBeds})`
+                          : "Historical bed occupancy unavailable"}</span>
+                        <span>{historyAvailable ? `${occupancy}%` : "--"}</span>
                       </div>
                     </div>
                   );
@@ -1354,7 +1713,7 @@ function App() {
           </section>
 
           <section className="panel activity-panel">
-            <div className="panel-header"><div><h2>Recent Hospital Activity</h2><p>Latest operational updates across the hospital</p></div><button className="text-link">View activity log <ArrowUpRight size={15} /></button></div>
+            <div className="panel-header"><div><h2>Hospital Activity for Selected Date</h2><p>Operational events recorded on the chosen date</p></div><button className="text-link">View activity log <ArrowUpRight size={15} /></button></div>
             <div className="activity-list">
               {(dashboardData?.activities || []).map((item) => {
                 const config = {

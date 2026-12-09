@@ -15,6 +15,7 @@ pipeline {
 
     environment {
         TRIVY_CACHE_DIR = '/var/lib/jenkins/.cache/trivy'
+        IMAGE_TAG = "build-${BUILD_NUMBER}"
     }
 
     stages {
@@ -29,10 +30,7 @@ pipeline {
             steps {
                 dir('backend') {
                     sh '''
-                        echo "Installing backend dependencies..."
                         npm ci --no-audit --no-fund
-
-                        echo "Checking backend JavaScript syntax..."
                         node --check index.js
                     '''
                 }
@@ -43,13 +41,8 @@ pipeline {
             steps {
                 dir('frontend') {
                     sh '''
-                        echo "Installing frontend dependencies..."
                         npm ci --no-audit --no-fund
-
-                        echo "Running frontend lint..."
                         npm run lint
-
-                        echo "Building production frontend..."
                         npm run build
                     '''
                 }
@@ -77,7 +70,7 @@ pipeline {
             }
         }
 
-        stage('Trivy Filesystem Security Scan') {
+        stage('Trivy Filesystem Scan') {
             steps {
                 sh '''
                     mkdir -p "$TRIVY_CACHE_DIR"
@@ -92,15 +85,86 @@ pipeline {
                 '''
             }
         }
+
+        stage('Docker Build') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub-mediops',
+                    usernameVariable: 'DOCKERHUB_USER',
+                    passwordVariable: 'DOCKERHUB_TOKEN'
+                )]) {
+                    sh '''
+                        docker build --pull \
+                          -t "$DOCKERHUB_USER/mediops360-backend:$IMAGE_TAG" \
+                          ./backend
+
+                        docker build --pull \
+                          -t "$DOCKERHUB_USER/mediops360-frontend:$IMAGE_TAG" \
+                          ./frontend
+                    '''
+                }
+            }
+        }
+
+        stage('Trivy Image Scan') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub-mediops',
+                    usernameVariable: 'DOCKERHUB_USER',
+                    passwordVariable: 'DOCKERHUB_TOKEN'
+                )]) {
+                    sh '''
+                        trivy image \
+                          --cache-dir "$TRIVY_CACHE_DIR" \
+                          --scanners vuln,secret \
+                          --severity HIGH,CRITICAL \
+                          --ignore-unfixed \
+                          --exit-code 1 \
+                          "$DOCKERHUB_USER/mediops360-backend:$IMAGE_TAG"
+
+                        trivy image \
+                          --cache-dir "$TRIVY_CACHE_DIR" \
+                          --scanners vuln,secret \
+                          --severity HIGH,CRITICAL \
+                          --ignore-unfixed \
+                          --exit-code 1 \
+                          "$DOCKERHUB_USER/mediops360-frontend:$IMAGE_TAG"
+                    '''
+                }
+            }
+        }
+
+        stage('Docker Hub Push') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub-mediops',
+                    usernameVariable: 'DOCKERHUB_USER',
+                    passwordVariable: 'DOCKERHUB_TOKEN'
+                )]) {
+                    sh '''
+                        set -eu
+
+                        trap 'docker logout >/dev/null 2>&1 || true' EXIT
+
+                        echo "$DOCKERHUB_TOKEN" | docker login \
+                          --username "$DOCKERHUB_USER" \
+                          --password-stdin
+
+                        docker push "$DOCKERHUB_USER/mediops360-backend:$IMAGE_TAG"
+                        docker push "$DOCKERHUB_USER/mediops360-frontend:$IMAGE_TAG"
+                    '''
+                }
+            }
+        }
     }
 
     post {
         success {
-            echo 'MediOps 360 CI pipeline completed successfully.'
+            echo 'MediOps 360 CI/CD pipeline completed successfully.'
         }
 
         failure {
-            echo 'MediOps 360 CI pipeline failed. Review the stage logs.'
+            echo 'MediOps 360 pipeline failed. Check the failed stage logs.'
         }
     }
 }

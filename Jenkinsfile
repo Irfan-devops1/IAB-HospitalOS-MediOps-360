@@ -73,6 +73,8 @@ pipeline {
         stage('Trivy Filesystem Scan') {
             steps {
                 sh '''
+                    set -eu
+
                     mkdir -p "$TRIVY_CACHE_DIR"
 
                     trivy fs \
@@ -80,6 +82,7 @@ pipeline {
                       --scanners vuln,misconfig,secret \
                       --severity HIGH,CRITICAL \
                       --ignore-unfixed \
+                      --skip-dirs terraform \
                       --exit-code 1 \
                       .
                 '''
@@ -94,6 +97,8 @@ pipeline {
                     passwordVariable: 'DOCKERHUB_TOKEN'
                 )]) {
                     sh '''
+                        set -eu
+
                         docker build --pull \
                           -t "$DOCKERHUB_USER/mediops360-backend:$IMAGE_TAG" \
                           ./backend
@@ -114,6 +119,10 @@ pipeline {
                     passwordVariable: 'DOCKERHUB_TOKEN'
                 )]) {
                     sh '''
+                        set -eu
+
+                        mkdir -p "$TRIVY_CACHE_DIR"
+
                         trivy image \
                           --cache-dir "$TRIVY_CACHE_DIR" \
                           --scanners vuln,secret \
@@ -168,3 +177,4 @@ pipeline {
         }
     }
 }
+

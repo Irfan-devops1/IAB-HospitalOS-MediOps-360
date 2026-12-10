@@ -18,3 +18,14 @@ npm-debug.log*
 *.backup
 *.before-theme
 *.reports-backup
+/kubernetes/secret.yaml
+# Terraform working directory
+.terraform/
+
+# Local AWS CLI installation files
+/aws/
+/awscliv2.zip
+/kubectl
+
+# Kubernetes secrets
+/kubernetes/secret.yaml

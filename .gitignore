@@ -29,3 +29,10 @@ npm-debug.log*
 
 # Kubernetes secrets
 /kubernetes/secret.yaml
+
+# Terraform sensitive files
+terraform/terraform.tfvars
+terraform/*.tfvars
+terraform/mediops360-dev-key
+terraform/.terraform/
+*.tfstate*

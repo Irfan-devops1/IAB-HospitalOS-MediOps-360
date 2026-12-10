@@ -71,35 +71,21 @@ pipeline {
         }
 
         stage('Trivy Filesystem Scan') {
-    steps {
-        sh '''
-            mkdir -p "$TRIVY_CACHE_DIR"
+            steps {
+                sh '''
+                    mkdir -p "$TRIVY_CACHE_DIR"
 
-            trivy fs \
-              --cache-dir "$TRIVY_CACHE_DIR" \
-              --scanners vuln,misconfig,secret \
-              --severity HIGH,CRITICAL \
-              --ignore-unfixed \
-              --exit-code 1 \
-              --skip-dirs terraform \
-              .
-        '''
-    }
-}
+                    trivy fs \
+                      --cache-dir "$TRIVY_CACHE_DIR" \
+                      --scanners vuln,misconfig,secret \
+                      --severity HIGH,CRITICAL \
+                      --ignore-unfixed \
+                      --exit-code 1 \
+                      .
+                '''
+            }
+        }
 
-stage('Trivy Terraform Security Scan') {
-    steps {
-        sh '''
-            echo "Scanning Terraform configuration..."
-
-            trivy config \
-              --cache-dir "$TRIVY_CACHE_DIR" \
-              --severity HIGH,CRITICAL \
-              --exit-code 0 \
-              terraform/
-        '''
-    }
-}
         stage('Docker Build') {
             steps {
                 withCredentials([usernamePassword(

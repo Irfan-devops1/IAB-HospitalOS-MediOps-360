@@ -1760,7 +1760,7 @@ function App() {
           <footer className="page-footer">
             <span>© 2026 IAB (Irfan Ahmad Bhat) Multispeciality Hospital · MediOps 360</span>
             <span className="developer-credit">
-              Project Developed and Deployed by <strong>Irfan Ahmad</strong> · DevOps Engineer
+              Project Developed and Deployed by <strong>Irfan Ahmad</strong> · DevOps Engineer.
               <a href="https://github.com/Irfan-devops1" target="_blank" rel="noopener noreferrer">GitHub</a>
               <a href="https://github.com/Irfan-devops1/MediOps-360" target="_blank" rel="noopener noreferrer">Project Repository</a>
             </span>

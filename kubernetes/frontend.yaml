@@ -13,24 +13,44 @@ spec:
       labels:
         app: mediops360-frontend
     spec:
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: frontend
           image: irfanahmadbhat/mediops360-frontend:build-6
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
+
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 101
+            runAsGroup: 101
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+
+          volumeMounts:
+            - name: nginx-temp
+              mountPath: /tmp
+
           readinessProbe:
             httpGet:
               path: /
               port: 8080
             initialDelaySeconds: 5
             periodSeconds: 10
+
           livenessProbe:
             httpGet:
               path: /
               port: 8080
             initialDelaySeconds: 15
             periodSeconds: 20
+
           resources:
             requests:
               cpu: 100m
@@ -38,6 +58,10 @@ spec:
             limits:
               cpu: 300m
               memory: 256Mi
+
+      volumes:
+        - name: nginx-temp
+          emptyDir: {}
 
 ---
 apiVersion: v1
